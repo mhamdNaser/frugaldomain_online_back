@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Exceptions;
+
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+/** An expected API failure with a stable, machine-readable code. */
+class ApiException extends HttpException
+{
+    public function __construct(int $status, public readonly string $errorCode, string $message)
+    {
+        parent::__construct($status, $message);
+    }
+}
