@@ -43,6 +43,22 @@ class RegisterTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'register']);
     }
 
+    public function test_signed_in_user_gets_json_409_not_a_redirect(): void
+    {
+        $this->postJson('/api/v1/auth/register', $this->payload())->assertCreated();
+
+        $this->postJson('/api/v1/auth/register', $this->payload(['email' => 'second@example.com']))
+            ->assertStatus(409)
+            ->assertJsonPath('error.code', 'already_authenticated');
+        $this->assertSame(1, User::count());
+    }
+
+    public function test_guest_calling_a_protected_route_from_a_browser_gets_json_401(): void
+    {
+        // Accept: text/html used to try route('login'), which does not exist: a 500.
+        $this->get('/api/v1/auth/user', ['Accept' => 'text/html'])->assertStatus(401);
+    }
+
     public function test_role_in_request_body_is_ignored(): void
     {
         $this->postJson('/api/v1/auth/register', $this->payload(['role' => 'admin']))->assertCreated();
