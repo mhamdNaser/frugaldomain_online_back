@@ -2,6 +2,7 @@
 
 // All routes here are prefixed with /api/v1 (bootstrap/app.php).
 
+use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
@@ -38,7 +39,14 @@ Route::middleware('throttle:api')->group(function () {
         Route::delete('favorites/{slug}', [FavoriteController::class, 'destroy'])->where('slug', '[a-z0-9-]{1,64}');
 
         Route::middleware('can:admin')->prefix('admin')->group(function () {
+            Route::get('stats', [DashboardController::class, 'stats']);
             Route::get('users', [AdminUserController::class, 'index']);
+            Route::get('users/{id}', [AdminUserController::class, 'show'])->whereNumber('id');
+            Route::delete('users/{id}', [AdminUserController::class, 'destroy'])->whereNumber('id');
+            Route::get('messages', [DashboardController::class, 'messages']);
+            Route::patch('messages/{id}', [DashboardController::class, 'updateMessage'])->whereNumber('id');
+            Route::delete('messages/{id}', [DashboardController::class, 'destroyMessage'])->whereNumber('id');
+            Route::get('audit', [DashboardController::class, 'audit']);
         });
     });
 });
